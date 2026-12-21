@@ -20,6 +20,7 @@ from bhawk.config import Settings
 from bhawk.db.mongo import MongoDatabaseManager
 from bhawk.db.postgres import PostgresDatabaseManager
 from bhawk.kernel.context import HawkContext
+from bhawk.kernel.status_emojis import StatusEmojis
 from bhawk.logging_setup import get_logger
 from bhawk.managers.language import LanguageManager
 from bhawk.security import SlidingWindowRateLimiter
@@ -43,6 +44,7 @@ class HawkBot(commands.AutoShardedBot):
         self.settings = settings # store settings for later use
         self.start_time = datetime.datetime.now(datetime.UTC)
         self.slash_cache: list[discord.app_commands.AppCommand] = []
+        self.status_emojis = StatusEmojis()
 
         self.blacklist = BlacklistManager(self)
         self.toolkit = ToolKit(self)
@@ -75,6 +77,10 @@ class HawkBot(commands.AutoShardedBot):
         await self.toolkit.setup()
         await self.sql.connect()
         await self.db.connect()
+        try:
+            await self.status_emojis.refresh(self)
+        except (discord.HTTPException, discord.MissingApplicationID) as exc:
+            logger.warning("status_emojis_unavailable", error=str(exc))
         await self.blacklist.load()
         self.add_check(self._global_blacklist_check)
         self.errors.start()
