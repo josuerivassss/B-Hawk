@@ -86,7 +86,7 @@ class Greetings(commands.Cog):
     async def welcome_preview(self, ctx: HawkContext):
         """Previews the welcome message with your user as the new member."""
         guild_data = await self.bot.db.get(table="guilds", id=ctx.guild.id)
-        m = self.default_leave_message
+        m = self.default_welcome_message
         if guild_data and guild_data.get("welcome") and guild_data["welcome"].get("message"):
             m = guild_data["welcome"]["message"]
         await ctx.send_render(m) # Using interpolation system
