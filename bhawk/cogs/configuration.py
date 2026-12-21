@@ -18,7 +18,7 @@ import time
 from typing import Any
 from bhawk.command_registry import COG_IDS, COMMAND_IDS, ID_TO_COG, ID_TO_COMMAND, root_id
 from discord.ext import commands
-from bhawk.kernel import HawkBot, HawkContext, Locale, HawkEmojis, AnswerType
+from bhawk.kernel import HawkBot, HawkContext, Locale, AnswerType
 from bhawk.permissions import protected
 from bhawk.ui.base import BaseView
 import discord
@@ -81,7 +81,10 @@ class LanguageMenu(discord.ui.Select):
         selected_language = self.values[0]
         await self.ctx.bot.db.set(table="guilds", id=self.ctx.guild.id, path="language", value=selected_language)
         T = self.ctx.bot.language.get_locale(selected_language) # Access the new locale for the selected language without awaiting
-        await interaction.followup.send(T.get("success.languageSet", language=selected_language) + " " + HawkEmojis.Heart, ephemeral=True)
+        message = await self.ctx.format_answer(
+            T.get("success.languageSet", language=selected_language), AnswerType.Ok, language=selected_language
+        )
+        await interaction.followup.send(message, ephemeral=True)
 
 class Configuration(commands.Cog):
     def __init__(self, bot: HawkBot):

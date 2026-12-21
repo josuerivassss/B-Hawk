@@ -42,7 +42,8 @@ import discord
 from discord.ext import commands
 
 from bhawk.help import send_help_group
-from bhawk.kernel import HawkBot, HawkContext, HawkEmojis
+from bhawk.kernel import HawkBot, HawkContext
+from bhawk.kernel.status_emojis import format_status
 from bhawk.kernel.context import AnswerType, HawkContext as _EventContext
 from bhawk.logging_setup import get_logger
 
@@ -366,16 +367,17 @@ class Tickets(commands.Cog):
         closed = await self._close_ticket(ctx.channel, ctx.author, None)
         if closed:
             if ctx.interaction:
-                await m.edit(content=T.get("tickets.ticketClosed") + HawkEmojis.Heart)
+                await m.edit(content=await ctx.format_answer(T.get("tickets.ticketClosed"), AnswerType.Ok))
         else:
-            await m.edit(content=T.get("tickets.ticketCloseFailed") + HawkEmojis.Crying)
+            await m.edit(content=await ctx.format_answer(T.get("tickets.ticketCloseFailed"), AnswerType.Error))
 
     async def _close_ticket(self, channel: discord.abc.Messageable, closer: discord.abc.User, interaction: discord.Interaction | None) -> bool:
         guild_id = channel.guild.id if hasattr(channel, "guild") else None
         T = self.bot.language.get_locale(await self._guild_language(guild_id) if guild_id else self.bot.language.default_language)
 
         if not isinstance(channel, discord.Thread) or not channel.name.startswith("ticket-"):
-            await self._respond(interaction, channel, T.get("errors.notATicket") + " " + HawkEmojis.Crying)
+            message = format_status(T.get("errors.notATicket"), "error", self.bot.status_emojis.get("error"), T.lang)
+            await self._respond(interaction, channel, message)
             return False
 
         config = await self._get_config(channel.guild.id)
@@ -385,7 +387,8 @@ class Tickets(commands.Cog):
         has_staff_role = config["staff_role_id"] and any(r.id == config["staff_role_id"] for r in getattr(closer, "roles", []))
         has_manage = getattr(closer, "guild_permissions", None) and closer.guild_permissions.manage_threads
         if not (is_opener or has_staff_role or has_manage):
-            await self._respond(interaction, channel, T.get("errors.unauthorized") + " " + HawkEmojis.Crying)
+            message = format_status(T.get("errors.unauthorized"), "error", self.bot.status_emojis.get("error"), T.lang)
+            await self._respond(interaction, channel, message)
             return False
 
         transcript = await self._build_transcript(channel)

@@ -47,6 +47,27 @@ class Developer(commands.Cog):
     def __init__(self, bot: HawkBot):
         self.bot = bot
 
+    @commands.is_owner()
+    @commands.max_concurrency(1, per=commands.BucketType.default, wait=False)
+    @commands.hybrid_command(name="status-emojis-sync")
+    async def status_emojis_sync(self, ctx: HawkContext):
+        """Upload missing Hawk status emojis to the application."""
+        await ctx.defer(ephemeral=True)
+        try:
+            created, skipped, failed = await self.bot.status_emojis.sync(self.bot)
+        except (discord.HTTPException, discord.MissingApplicationID, ValueError) as exc:
+            logger.warning("status_emoji_sync_failed", error=str(exc))
+            await ctx.answer("No se pudieron sincronizar los emojis." if await ctx.get_language() == "es"
+                             else "Could not synchronize the emojis.", type=AnswerType.Error)
+            return
+        if await ctx.get_language() == "es":
+            summary = f"Creados: {len(created)} · Existentes: {len(skipped)} · Fallidos: {len(failed)}"
+        else:
+            summary = f"Created: {len(created)} · Existing: {len(skipped)} · Failed: {len(failed)}"
+        if failed:
+            summary += "\n" + ", ".join(failed)
+        await ctx.answer(summary, type=AnswerType.Error if failed else AnswerType.Ok)
+
     @commands.hybrid_command(name="ping")
     async def ping(self, ctx: HawkContext):
         """Returns pong"""
