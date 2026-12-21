@@ -141,7 +141,7 @@ class Tags(commands.Cog):
             path=f"tags.{normalized_name}.content",
             value=new_content
         )
-        await ctx.answer(T.get("tags.tagUpdated", name=tag_name), type="success")
+        await ctx.answer(T.get("tags.tagEdited", name=tag_name), type="success")
     
     @commands.guild_only()
     @commands.cooldown(1, 4, commands.BucketType.member)

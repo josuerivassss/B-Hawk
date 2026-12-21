@@ -2,9 +2,11 @@
 
 Every action that changes a member's standing is now also written to the
 """
+from datetime import timedelta
+
 from discord.ext import commands
 from bhawk.kernel import HawkBot, HawkContext
-from bhawk.timeparse import load
+from bhawk.timeparse import parse_duration
 import discord
 
 class Moderation(commands.Cog):
@@ -64,14 +66,15 @@ class Moderation(commands.Cog):
             raise commands.CommandError(T.get("errors.cantActionOwner"))
         if member.guild_permissions.administrator:
             raise commands.CommandError(T.get("errors.cantActionAdmin"))
-        if member.timed_out_until is not None:
+        if member.is_timed_out():
             raise commands.CommandError(T.get("errors.memberAlreadyTimedOut"))
-        duration = load(duration) # parse duration string into milliseconds
-        if not duration or duration < 60 or duration > 2419200:
+        milliseconds = parse_duration(duration)
+        seconds = milliseconds / 1000 if milliseconds is not None else None
+        if seconds is None or seconds < 60 or seconds > 2419200:
             raise commands.CommandError(T.get("errors.timeoutDurationInvalid"), T.get("errors.timeoutDurationInvalidHint"))
-        until = discord.utils.utcnow() + discord.timedelta(seconds=duration)
+        until = discord.utils.utcnow() + timedelta(seconds=seconds)
         await member.timeout(until, reason=reason or f"Timeout by {ctx.author} ({ctx.author.id})")
-        await ctx.answer(T.get("success.memberTimedOut", member=member.mention, duration=duration), type="success")
+        await ctx.answer(T.get("success.memberTimedOut", member=member.mention, duration=f"{seconds:g}"), type="success")
     
     @commands.cooldown(1, 4, commands.BucketType.member)
     @commands.has_guild_permissions(moderate_members=True)

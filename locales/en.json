@@ -123,6 +123,20 @@
         "commandDisabled": "**`{name}`** has been disabled!"
     },
     "errors": {
+        "welcomeMessageTooShort": "The welcome message is too short.",
+        "welcomeMessageTooShortHint": "Use at least 5 characters.",
+        "welcomeMessageTooLong": "The welcome message is too long.",
+        "welcomeMessageTooLongHint": "Use at most 1800 characters.",
+        "leaveMessageTooShort": "The leave message is too short.",
+        "leaveMessageTooShortHint": "Use at least 5 characters.",
+        "leaveMessageTooLong": "The leave message is too long.",
+        "leaveMessageTooLongHint": "Use at most 1800 characters.",
+        "invalidEmojiHint": "Use a Unicode emoji or a custom Discord emoji.",
+        "emojiLimitReachedHint": "The server has no more slots for this emoji type.",
+        "noIconHint": "The server needs a configured icon.",
+        "noBannerHint": "The server needs a configured banner.",
+        "noImageResultsHint": "Try another search.",
+        "notInfoHint": "Check that the requested item exists.",
         "unauthorized": "You don't have authorization to execute this action.",
         "noIcon": "This server has no icon.",
         "noBanner": "This server has no banner.",
@@ -266,7 +280,7 @@
         },
         "prune": {
             "success": "**{count}** reminder(s) deleted successfully!",
-            "empty": "No {description} reminders to delete",
+            "empty": "There are no active reminders to delete.",
             "confirmPrune": "Are you sure that you want to delete **ALL** of your reminders?\nThis is an irreversible action."
         },
         "timezone": {

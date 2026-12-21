@@ -26,6 +26,7 @@ GUILDS TABLE
 """
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import Any
 
@@ -79,22 +80,27 @@ class Starboard(commands.Cog):
         # shards/processes within one TTL window. That staleness window is
         # acceptable for a cosmetic config like this.
         self._config_cache: dict[int, tuple[float, dict[str, Any]]] = {}
+        self._config_lock = asyncio.Lock()
 
     async def _get_config(self, guild_id: int) -> dict[str, Any]:
         cached = self._config_cache.get(guild_id)
         if cached is not None and time.monotonic() - cached[0] < _CONFIG_CACHE_TTL:
             return cached[1]
-        doc = await self.bot.db.get(table="guilds", id=guild_id, path="starboard") or {}
-        config = {**DEFAULT_STARBOARD, **doc}
-        self._config_cache[guild_id] = (time.monotonic(), config)
-        return config
+        async with self._config_lock:
+            cached = self._config_cache.get(guild_id)
+            if cached is not None and time.monotonic() - cached[0] < _CONFIG_CACHE_TTL:
+                return cached[1]
+            doc = await self.bot.db.get(table="guilds", id=guild_id, path="starboard") or {}
+            config = {**DEFAULT_STARBOARD, **doc}
+            self._config_cache[guild_id] = (time.monotonic(), config)
+            return config
 
     async def _update_config(self, guild_id: int, field: str, value: Any) -> None:
-        await self.bot.db.set(table="guilds", id=guild_id, path=f"starboard.{field}", value=value)
-        cached = self._config_cache.get(guild_id)
-        config = dict(cached[1]) if cached else {**DEFAULT_STARBOARD}
-        config[field] = value
-        self._config_cache[guild_id] = (time.monotonic(), config)
+        async with self._config_lock:
+            try:
+                await self.bot.db.set(table="guilds", id=guild_id, path=f"starboard.{field}", value=value)
+            finally:
+                self._config_cache.pop(guild_id, None)
 
     # -- commands -------------------------------------------------------------
 

@@ -123,6 +123,20 @@
         "commandDisabled": "**`{name}`** ha sido deshabilitado!"
     },
     "errors": {
+        "welcomeMessageTooShort": "El mensaje de bienvenida es demasiado corto.",
+        "welcomeMessageTooShortHint": "Usa al menos 5 caracteres.",
+        "welcomeMessageTooLong": "El mensaje de bienvenida es demasiado largo.",
+        "welcomeMessageTooLongHint": "Usa como máximo 1800 caracteres.",
+        "leaveMessageTooShort": "El mensaje de despedida es demasiado corto.",
+        "leaveMessageTooShortHint": "Usa al menos 5 caracteres.",
+        "leaveMessageTooLong": "El mensaje de despedida es demasiado largo.",
+        "leaveMessageTooLongHint": "Usa como máximo 1800 caracteres.",
+        "invalidEmojiHint": "Usa un emoji de Unicode o un emoji personalizado de Discord.",
+        "emojiLimitReachedHint": "El servidor no tiene más espacio para este tipo de emoji.",
+        "noIconHint": "El servidor necesita un icono configurado.",
+        "noBannerHint": "El servidor necesita un banner configurado.",
+        "noImageResultsHint": "Prueba con otra búsqueda.",
+        "notInfoHint": "Comprueba que el elemento solicitado exista.",
         "unauthorized": "No tienes autorización para ejecutar este comando.",
         "noIcon": "Este servidor no tiene icono.",
         "noBanner": "Este servidor no tiene banner.",
@@ -266,7 +280,7 @@
         },
         "prune": {
             "success": "¡**{count}** recordatorio(s) eliminado(s) correctamente!",
-            "empty": "No hay recordatorios {description} para eliminar",
+            "empty": "No hay recordatorios activos para eliminar.",
             "confirmPrune": "¿Estás seguro de que quieres eliminar **TODOS** tus recordatorios?\nEsta es una acción irreversible."
         },
         "timezone": {

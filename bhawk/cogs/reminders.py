@@ -8,6 +8,7 @@ from discord.ext import commands, tasks
 from bhawk.help import send_help_group
 from bhawk.kernel import HawkBot, HawkContext, HawkEmojis
 from bhawk.ui.confirmator import Confirmator
+from bhawk.logging_setup import get_logger
 from typing import Optional
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -17,6 +18,7 @@ import time
 import random
 
 _CLEANUP_EVERY_N_CYCLES = 20
+logger = get_logger(__name__)
 
 class Reminders(commands.Cog):
     def __init__(self, bot: HawkBot):
@@ -56,8 +58,9 @@ class Reminders(commands.Cog):
                 for reminder in reminders:
                     self._reminder_cache[reminder['id']] = reminder
                 self._cache_loaded = True
-            except Exception:
+            except Exception as exc:
                 self._cache_loaded = False
+                logger.warning("reminder_cache_load_failed", error=str(exc))
 
     def _generate_id(self) -> int:
         return int(time.time() * 1000000 + random.randint(0, 999)) % (2**63 - 1)
@@ -117,7 +120,9 @@ class Reminders(commands.Cog):
     @tasks.loop(seconds=30)
     async def check_reminders(self):
         if not self._cache_loaded:
-            return
+            await self._reload_cache()
+            if not self._cache_loaded:
+                return
         try:
             now = datetime.now(self._get_utc())
             triggered = []
@@ -294,7 +299,7 @@ class Reminders(commands.Cog):
         T = await ctx.get_locale()
         reminder = await self.bot.sql.get(table="reminders", id=reminder_id)
         if not reminder:
-            raise commands.CommandError(T.get("reminders.edit.not_found"))
+            raise commands.CommandError(T.get("reminders.edit.not_found", id=reminder_id))
         if reminder['user_id'] != ctx.author.id:
             raise commands.CommandError(T.get("reminders.remove.not_owner"))
         if reminder['reminded']:
