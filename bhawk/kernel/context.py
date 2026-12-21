@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import discord
 from discord.ext import commands
 
-from bhawk.kernel.emojis import HawkEmojis
+from bhawk.kernel.status_emojis import format_status
 from bhawk.locale import Locale
 
 if TYPE_CHECKING:
@@ -60,28 +60,39 @@ class HawkContext(commands.Context):
             except (discord.NotFound, discord.Forbidden, discord.HTTPException):
                 pass
 
+    async def format_answer(
+        self,
+        message: str,
+        type: AnswerType | str = AnswerType.Error,
+        *,
+        emoji: bool | discord.Emoji = True,
+        bold: bool = False,
+        hint: str | None = None,
+        language: str | None = None,
+    ) -> str:
+        """Build an inline status reply, also usable when editing a message."""
+        kind = AnswerType(type).value
+        if isinstance(emoji, discord.Emoji):
+            icon = str(emoji)
+        elif emoji:
+            icon = self.bot.status_emojis.get(kind)
+        else:
+            icon = ""
+        return format_status(message, kind, icon, language or await self.get_language(), bold=bold, hint=hint)
+
     async def answer(
         self,
         message: str,
-        type: AnswerType = AnswerType.Error,
+        type: AnswerType | str = AnswerType.Error,
         emoji: bool | discord.Emoji = True,
         ephemeral: bool = True,
         deleteAfter: int | None = None,
-        bold: bool = True,
+        bold: bool = False,
         view: discord.ui.View | None = None,
         hint: str | None = None,
     ) -> discord.Message:
-        """Send a consistently formatted status reply (success/error/info)."""
-        if bold:
-            message = f"**{message}**"
-        if emoji:
-            if isinstance(emoji, discord.Emoji):
-                message = f"{message} {emoji}"
-            else:
-                icons = {AnswerType.Ok: HawkEmojis.Heart, AnswerType.Error: HawkEmojis.Crying, AnswerType.Info: HawkEmojis.Idea}
-                message = f"{message} {icons.get(type, '')}"
-        if hint:
-            message = f"{message}\n-# {hint}"
+        """Send an inline status label followed by the message and optional hint."""
+        message = await self.format_answer(message, type, emoji=emoji, bold=bold, hint=hint)
         return await self.send(message, ephemeral=ephemeral, view=view, delete_after=deleteAfter)
 
     async def render(self, template: str) -> RenderResult:
