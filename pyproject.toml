@@ -53,6 +53,9 @@ build-backend = "setuptools.build_meta"
 where = ["."]
 include = ["bhawk*"]
 
+[tool.setuptools.package-data]
+"bhawk.kernel" = ["status_emojis.txt"]
+
 # ---------------------------------------------------------------------------
 # Ruff: linting + formatting (replaces black/isort/flake8)
 # ---------------------------------------------------------------------------
