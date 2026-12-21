@@ -59,6 +59,12 @@ class Events(commands.Cog):
             return await ctx.answer(f"{T.get('errors.botMissingPermissions')}", hint=T.get("errors.botMissingPermissionsHint", permissions=missing), type="error", bold=False)
         elif isinstance(error, commands.NoPrivateMessage):
             return await ctx.answer(f"{T.get('errors.noDM')}", hint=T.get("errors.noDMHint"), type="error")
+        elif type(error) is commands.CommandError and len(error.args) in (1, 2) and all(
+            isinstance(arg, str) for arg in error.args
+        ):
+            message = error.args[0]
+            hint = error.args[1] if len(error.args) == 2 else None
+            return await ctx.answer(message, hint=hint, type="error")
         else:
             await ctx.answer(f"{T.get('errors.unexpectedError')}", hint=T.get("errors.unexpectedErrorHint"), type="error", deleteAfter=10)
             logger.exception(
