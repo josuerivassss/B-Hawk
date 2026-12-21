@@ -6,6 +6,7 @@ future dashboard API).
 """
 from __future__ import annotations
 
+import math
 import re
 
 _UNITS_MS = {
@@ -32,11 +33,20 @@ _DURATION_RE = re.compile(r"(\d+\.\d+|\d+)(ms|s|mo|m|h|d|w|y)", re.IGNORECASE)
 
 
 def parse_duration(text: str) -> float | None:
-    """Parse a compound duration string ("1h30m") into milliseconds."""
-    matches = _DURATION_RE.findall(text)
-    if not matches:
+    """Parse a complete duration such as "1h 30m" into milliseconds."""
+    total = 0.0
+    end = 0
+    found = False
+    for match in _DURATION_RE.finditer(text):
+        if text[end:match.start()].strip():
+            return None
+        amount, unit = match.groups()
+        total += float(amount) * _UNITS_MS[unit.lower()]
+        end = match.end()
+        found = True
+    if not found or text[end:].strip() or not math.isfinite(total):
         return None
-    return sum(float(amount) * _UNITS_MS[unit.lower()] for amount, unit in matches)
+    return total
 
 
 def ms_to_short(ms: float) -> str:
