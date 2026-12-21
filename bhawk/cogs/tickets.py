@@ -34,6 +34,7 @@ GUILDS TABLE
 """
 from __future__ import annotations
 
+import asyncio
 import io
 import time
 from typing import Any
@@ -115,6 +116,7 @@ class Tickets(commands.Cog):
     def __init__(self, bot: HawkBot):
         self.bot = bot
         self._config_cache: dict[int, tuple[float, dict[str, Any]]] = {}
+        self._config_lock = asyncio.Lock()
 
     async def cog_load(self):
         # Re-registered every process start so buttons/modal on old panel
@@ -126,17 +128,21 @@ class Tickets(commands.Cog):
         cached = self._config_cache.get(guild_id)
         if cached is not None and time.monotonic() - cached[0] < _CONFIG_CACHE_TTL:
             return cached[1]
-        doc = await self.bot.db.get(table="guilds", id=guild_id, path="tickets") or {}
-        config = {**DEFAULT_TICKETS, **doc}
-        self._config_cache[guild_id] = (time.monotonic(), config)
-        return config
+        async with self._config_lock:
+            cached = self._config_cache.get(guild_id)
+            if cached is not None and time.monotonic() - cached[0] < _CONFIG_CACHE_TTL:
+                return cached[1]
+            doc = await self.bot.db.get(table="guilds", id=guild_id, path="tickets") or {}
+            config = {**DEFAULT_TICKETS, **doc}
+            self._config_cache[guild_id] = (time.monotonic(), config)
+            return config
 
     async def _update_config(self, guild_id: int, field: str, value: Any) -> None:
-        await self.bot.db.set(table="guilds", id=guild_id, path=f"tickets.{field}", value=value)
-        cached = self._config_cache.get(guild_id)
-        config = dict(cached[1]) if cached else {**DEFAULT_TICKETS}
-        config[field] = value
-        self._config_cache[guild_id] = (time.monotonic(), config)
+        async with self._config_lock:
+            try:
+                await self.bot.db.set(table="guilds", id=guild_id, path=f"tickets.{field}", value=value)
+            finally:
+                self._config_cache.pop(guild_id, None)
 
     async def _guild_language(self, guild_id: int) -> str:
         return await self.bot.db.get(table="guilds", id=guild_id, path="language") or self.bot.language.default_language
