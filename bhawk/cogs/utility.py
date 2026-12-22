@@ -1,10 +1,11 @@
 """Utility cog: profile/server info, roles, emojis, currency conversion, translation, image search."""
 import time, discord, datetime, calendar as Calendar, asyncio
-from typing import Optional
+from typing import Literal, Optional
 from discord.ext import commands, tasks
 from deep_translator import GoogleTranslator
 from bhawk.kernel import HawkBot, HawkContext, HawkEmojis
 from bhawk.ui.paginator import Paginator
+from bhawk.visuals import compare_card, decode_image, hawk_fonts
 from http import HTTPStatus
 from ddgs import DDGS
 
@@ -68,12 +69,30 @@ class Utility(commands.Cog):
             return list(ddgs.images(query, backend="auto", safesearch="moderate", max_results=max_results))
 
     @commands.cooldown(1, 4, commands.BucketType.member)
-    @commands.command(name="avatar", aliases=["av"])
+    @commands.hybrid_group(name="avatar", aliases=["av"], invoke_without_command=True)
     @discord.app_commands.allowed_installs(guilds=True, users=True)
     @discord.app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @discord.app_commands.describe(user="The user to show the avatar of")
     async def avatar_alias(self, ctx: HawkContext, user: Optional[discord.User]):
         await self.avatar(ctx, user)
+
+    @avatar_alias.command(name="compare")
+    @commands.cooldown(1, 5, commands.BucketType.user)
+    async def avatar_compare(self, ctx: HawkContext, first: discord.User, second: discord.User,
+                             layout: Literal["horizontal", "vertical"] = "horizontal",
+                             background: Literal["dark", "transparent"] = "dark"):
+        """Compare two static avatars in a Hawk card."""
+        await ctx.defer()
+        T = await ctx.get_locale()
+        try:
+            assets = [u.display_avatar.with_static_format("png").with_size(512) for u in (first, second)]
+            raw = await asyncio.gather(*(asset.read() for asset in assets))
+            images = [decode_image(data) for data in raw]
+        except (discord.HTTPException, ValueError):
+            raise commands.CommandError(T.get("features.avatarReadFailed"))
+        card = await asyncio.to_thread(compare_card, *images, (first.display_name, second.display_name),
+                                       layout, background, hawk_fonts(self.bot.toolkit.fonts))
+        await ctx.send(file=self.bot.toolkit.images.to_file(card, filename="hawk-avatar-compare.png"))
 
 
     @commands.hybrid_group(name="user")

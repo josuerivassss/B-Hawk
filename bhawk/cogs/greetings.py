@@ -91,6 +91,29 @@ class Greetings(commands.Cog):
             m = guild_data["welcome"]["message"]
         await ctx.send_render(m) # Using interpolation system
 
+    @commands.guild_only()
+    @commands.has_permissions(manage_guild=True)
+    @welcome.command(name="test", extras={"supports_placeholders": True})
+    async def welcome_test(self, ctx: HawkContext, member: discord.Member | None = None,
+                           channel: discord.TextChannel | None = None):
+        """Preview a welcome for a member, optionally in a channel."""
+        await ctx.defer(ephemeral=True)
+        member = member or ctx.author
+        settings = await self.bot.db.get(table="guilds", id=ctx.guild.id, path="welcome") or {}
+        template = (settings.get("message") or "").strip() or self.default_welcome_message
+        configured = ctx.guild.get_channel(settings["channel"]) if settings.get("channel") else None
+        target = channel or configured or ctx.channel
+        fake = HawkContext.create_for_event(self.bot, member, guild=ctx.guild, channel=target)
+        result = await fake.render(template)
+        content = (result.content or "").strip() or (None if result.embeds else "\u200b")
+        mentions = discord.AllowedMentions.none()
+        if channel:
+            await channel.send(content=content, embeds=result.embeds[:10], allowed_mentions=mentions)
+            T = await ctx.get_locale()
+            await ctx.answer(T.get("features.welcomeTestSent", channel=channel.mention), type="success")
+        else:
+            await ctx.send(content=content, embeds=result.embeds[:10], ephemeral=True, allowed_mentions=mentions)
+
     @commands.hybrid_group(name="leave")
     async def leave(self, ctx: HawkContext):
         """Leave message related commands"""

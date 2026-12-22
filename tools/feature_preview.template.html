@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawk · Vista previa</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b101b;color:#e8edf6;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:30px 20px 60px}h1,h2,h3{line-height:1.2}h1{margin-bottom:4px;color:#00e5ff}
+small,.muted{color:#9bb0c0}nav{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}
+button,select,input{font:inherit;background:#172235;color:#e8edf6;border:1px solid #5c8a9e;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button[aria-selected=true],button.active{background:#173e58;color:#00e5ff;border-color:#00e5ff}
+section[hidden]{display:none}.panel{background:#121c2b;border:1px solid #33475b;border-radius:14px;padding:18px;margin:16px 0}
+.discord{background:#1e1f22;border-radius:12px;padding:18px;overflow:hidden}.message{display:flex;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#0b101b;display:grid;place-items:center;color:#00e5ff;font-weight:800;border:2px solid #5c8a9e;flex:none}
+.body{min-width:0;flex:1}.bot{background:#5865f2;color:white;border-radius:4px;font-size:10px;padding:2px 5px}.stamp{font-size:12px;color:#a3a6ae}
+code,pre{font-family:ui-monospace,monospace}code{color:#7deaff;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#0b101b;padding:12px;border-radius:8px}
+img.output{display:block;max-width:100%;max-height:440px;border-radius:8px;margin:12px 0}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px}.status{border-left:3px solid #00e5ff;padding-left:12px}.notice{color:#a9d8e6}
+</style>
+<main>
+<h1>Hawk</h1><div class="muted">Vista previa de comandos y celebraciones</div>
+<nav id="tabs" aria-label="Funciones"></nav>
+<section id="welcome">
+<h2>Welcome test</h2><p>Prueba la plantilla de bienvenida con un miembro. Sin canal, la vista es privada. Con canal, se publica sin notificar menciones.</p>
+<pre>/welcome test member:Alex</pre>
+<div class="discord"><div class="message"><div class="avatar">H</div><div class="body"><b>Hawk</b> <span class="bot">APP</span> <span class="stamp">hoy</span><br>Welcome to the server, @Alex!</div></div></div>
+<p class="muted">Ejemplo de la plantilla predeterminada. La configuración del servidor determina el mensaje real.</p>
+<pre>/welcome test member:Alex channel:#bienvenidas</pre>
+</section>
+<section id="compare" hidden>
+<h2>Avatar compare</h2><pre>/avatar compare first:Alex second:Luna layout:horizontal background:dark</pre>
+<div class="discord"><div class="message"><div class="avatar">H</div><div class="body"><b>Hawk</b> <span class="bot">APP</span><img class="output" id="compareImg" alt="Comparación de avatares"></div></div></div>
+<p class="muted">También admite orientación vertical y fondo transparente.</p>
+</section>
+<section id="palette" hidden>
+<h2>Image palette</h2><pre>/image-palette image:hawk.png colors:5</pre>
+<div class="controls"><label>Imagen de entrada<img id="sourceImg" width="90" alt="Imagen de ejemplo"></label></div>
+<div class="discord"><div class="message"><div class="avatar">H</div><div class="body"><b>Hawk</b> <span class="bot">APP</span><img class="output" id="paletteImg" alt="Paleta extraída"></div></div></div>
+</section>
+<section id="banner" hidden>
+<h2>Text banner</h2><label>Estilo del ejemplo<select id="bannerStyle"><option>hawk</option><option>minimal</option><option>outline</option><option>classic</option><option>gradient</option></select></label>
+<pre id="bannerCommand"></pre><div class="discord"><div class="message"><div class="avatar">H</div><div class="body"><b>Hawk</b> <span class="bot">APP</span><img class="output" id="bannerImg" alt="Banner generado"></div></div></div>
+</section>
+<section id="birthday" hidden>
+<h2>Birthdays</h2>
+<p>La fecha se registra una sola vez para todos los servidores participantes. Cada servidor usa su propia zona horaria y mensaje.</p>
+<pre>/birthdays channel channel:#cumpleaños
+/birthdays timezone timezone:America/Mexico_City
+/birthdays enable
+/birthday set date:29/02
+/birthdays preview member:Alex</pre>
+<div class="panel">
+<h3>Simular el envío</h3>
+<p class="muted">Introduce la fecha y hora locales del servidor. La simulación supone que el usuario está presente y aún no recibió el saludo ese año.</p>
+<div class="controls">
+<label>Cumpleaños (DD/MM)<input id="birthDate" value="29/02" maxlength="5"></label>
+<label>Fecha del servidor<input type="date" id="localDate" value="2027-02-28"></label>
+<label>Hora local<input type="time" id="localTime" value="00:15"></label>
+<label>En años no bisiestos<select id="leap"><option value="feb28">28 de febrero</option><option value="mar01">1 de marzo</option></select></label>
+<label>Servidor<select id="enabled"><option value="yes">Participa</option><option value="no">No participa</option></select></label>
+</div>
+<p class="status" id="delivery" aria-live="polite"></p>
+<div class="discord" id="birthdayMessage"><div class="message"><div class="avatar">H</div><div class="body"><b>Hawk</b> <span class="bot">APP</span> <span class="stamp" id="messageTime"></span><br>¡Feliz cumpleaños, <span style="color:#a7c4ff">@Alex</span>! Toda la comunidad de Hawk Community te desea un gran día.</div></div></div>
+</div>
+<p class="muted">El bot comprueba cada minuto entre las 00:00 y las 03:00. El mensaje se puede personalizar con <code>/birthdays message</code>.</p>
+</section>
+<footer class="muted">Las imágenes se generan con los renderizadores de Hawk. Los nombres y mensajes son ejemplos.</footer>
+</main>
+<script>
+const images = /* IMAGE_DATA */ null;
+const $ = id => document.getElementById(id);
+const tabs = [["welcome","Bienvenida"],["compare","Avatares"],["palette","Paleta"],["banner","Banner"],["birthday","Cumpleaños"]];
+function select(id){for(const [key] of tabs){$(key).hidden=key!==id;document.querySelector('[data-tab="'+key+'"]').setAttribute('aria-selected',key===id)}}
+for(const [id,label] of tabs){const b=document.createElement('button');b.textContent=label;b.dataset.tab=id;b.onclick=()=>select(id);$('tabs').append(b)}
+select('welcome');
+$('compareImg').src=images.compare;$('sourceImg').src=images.source;$('paletteImg').src=images.palette;
+function banner(){const s=$('bannerStyle').value;$('bannerImg').src=images.banners[s];$('bannerCommand').textContent='/text-banner text:Hawk Community style:'+s}
+$('bannerStyle').onchange=banner;banner();
+function simulate(){
+ const match=/^(\d{2})\/(\d{2})$/.exec($('birthDate').value.trim());
+ const date=$('localDate').value, time=$('localTime').value;
+ let message='',send=false;
+ if(!match||!date||!time){message='Completa una fecha válida y la hora.'}
+ else {
+  const d=+match[1],m=+match[2],valid=new Date(Date.UTC(2000,m-1,d));
+  const year=+date.slice(0,4),leap=year%4===0&&(year%100!==0||year%400===0);
+  if(valid.getUTCDate()!==d||valid.getUTCMonth()!==m-1){message='El cumpleaños no es válido.'}
+  else {
+   let mm=m,dd=d;if(m===2&&d===29&&!leap){mm=$('leap').value==='mar01'?3:2;dd=mm===3?1:28}
+   const observed=year+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+   if($('enabled').value==='no'){message='No se envía. El servidor no participa.'}
+   else if(date!==observed){message='No se envía. La fecha observada es '+observed+'.'}
+   else if(time<='03:00'){send=true;message='Envío previsto en esta comprobación del bot.'}
+   else{message='No se envía en esta comprobación. La ventana termina a las 03:00.'}
+  }
+ }
+ $('delivery').textContent=message;$('birthdayMessage').hidden=!send;$('messageTime').textContent=time;
+}
+for(const id of ['birthDate','localDate','localTime','leap','enabled'])$(id).addEventListener('input',simulate);
+simulate();
+</script>
+</html>
