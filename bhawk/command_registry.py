@@ -25,6 +25,8 @@ COG_IDS: dict[str, str] = {
     "Tags": "c8",
     "Tickets": "c9",
     "Utility": "c10",
+    "Birthdays": "c11",
+    "Visuals": "c12",
 }
 
 COMMAND_IDS: dict[str, str] = {
@@ -66,6 +68,7 @@ COMMAND_IDS: dict[str, str] = {
     "welcome enable": "9.3",
     "welcome message": "9.4",
     "welcome preview": "9.5",
+    "welcome test": "9.6",
     # Moderation
     "ban": "10",
     "clear": "11",
@@ -133,6 +136,27 @@ COMMAND_IDS: dict[str, str] = {
     "user": "34",
     "user avatar": "34.1",
     "user info": "34.2",
+    "avatar compare": "24.1",
+    # Birthdays and visual commands
+    "birthday": "37",
+    "birthday set": "37.1",
+    "birthday remove": "37.2",
+    "birthday view": "37.3",
+    "birthday today": "37.4",
+    "birthday upcoming": "37.5",
+    "birthday role": "37.6",
+    "birthdays": "38",
+    "birthdays channel": "38.1",
+    "birthdays enable": "38.2",
+    "birthdays disable": "38.3",
+    "birthdays timezone": "38.4",
+    "birthdays leap-day": "38.5",
+    "birthdays message": "38.6",
+    "birthdays reset-message": "38.7",
+    "birthdays preview": "38.8",
+    "birthdays role": "38.9",
+    "image-palette": "39",
+    "text-banner": "40",
 }
 
 ID_TO_COG: dict[str, str] = {v: k for k, v in COG_IDS.items()}

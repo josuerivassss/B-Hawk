@@ -17,6 +17,7 @@ from discord.ext import commands
 
 import bhawk.cogs as cogs_package
 from bhawk.config import Settings
+from bhawk.migrations import apply_migrations
 from bhawk.db.mongo import MongoDatabaseManager
 from bhawk.db.postgres import PostgresDatabaseManager
 from bhawk.kernel.context import HawkContext
@@ -76,6 +77,7 @@ class HawkBot(commands.AutoShardedBot):
         """discord.py lifecycle hook: run once before the first gateway connection."""
         await self.toolkit.setup()
         await self.sql.connect()
+        await apply_migrations(self.sql)
         await self.db.connect()
         try:
             await self.status_emojis.refresh(self)
